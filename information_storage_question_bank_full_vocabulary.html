@@ -1,0 +1,731 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بنك أسئلة نظم حفظ واسترجاع المعلومات</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111f33;--panel2:#172941;--line:#2b4260;--text:#edf4ff;--muted:#9eb1ca;--accent:#70e0c8;--accent2:#a5f1df;--good:#1c604b;--bad:#633442}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;padding:clamp(12px,3vw,30px);background:radial-gradient(ellipse at 50% -20%,#1b3553 0,transparent 55%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.75}
+main{max-width:900px;margin:0 auto}
+.card{background:linear-gradient(155deg,rgba(23,41,65,.98),rgba(14,28,46,.98));border:1px solid var(--line);border-radius:22px;padding:clamp(17px,3vw,28px);margin:16px 0;box-shadow:0 14px 38px rgba(0,0,0,.2)}
+.hero{position:relative;overflow:hidden;padding:clamp(22px,5vw,42px)}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid #356078;border-radius:999px;color:var(--accent2);font-size:12px;background:#102e3b}
+h1{font-size:clamp(23px,4vw,34px);line-height:1.35;margin:13px 0 8px;letter-spacing:-.4px}
+h2{margin:0 0 12px}
+p{margin:8px 0}
+.muted{color:var(--muted)}
+.intro{max-width:690px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.stat{background:#0c1b2d;border:1px solid #263d58;border-radius:14px;padding:12px;text-align:center}
+.stat strong{display:block;color:var(--accent);font-size:22px;line-height:1.4}
+.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0 13px}
+button{font:inherit;color:var(--text);background:#1a304a;border:1px solid #3a5574;border-radius:12px;padding:11px 14px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--accent);background:#23415b}
+button:active:not(:disabled){transform:scale(.985)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{cursor:default;opacity:.72}
+.tabs button{font-size:14px;min-height:52px}
+button.active,.primary{background:var(--accent);color:#06251f;border-color:var(--accent);font-weight:700}
+.primary:hover:not(:disabled){background:var(--accent2);border-color:var(--accent2)}
+.mode-desc{background:#0c1b2d;border:1px solid #263d58;border-radius:12px;padding:11px 14px;font-size:13px;color:var(--muted);min-height:48px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#start{min-width:180px}
+.hidden{display:none!important}
+.quizhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pill{background:#0b1b2d;border:1px solid #2b4260;color:var(--muted);border-radius:999px;padding:5px 11px;font-size:12px}
+.bar{height:9px;background:#263a53;border-radius:99px;margin:15px 0 23px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#4ebda9,var(--accent));width:0;border-radius:99px;transition:width .25s}
+.question{font-size:clamp(17px,2.5vw,21px);font-weight:700;line-height:1.7;margin:12px 0 20px}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:right;margin:10px 0;line-height:1.65;padding:13px 15px;min-height:52px;background:#152b44}
+.opt .letter{display:inline-grid;place-items:center;flex:0 0 27px;height:27px;border-radius:8px;background:#29445f;color:#cfe2f6;font-size:13px;font-weight:bold}
+.correct{background:var(--good)!important;border-color:#62d6a2!important;color:#f0fff8}
+.wrong{background:var(--bad)!important;border-color:#ff8797!important;color:#fff4f5}
+.feedback{padding:13px 15px;background:#0d2c2a;border:1px solid #28675c;border-radius:12px;margin-top:15px}
+.feedback.bad{background:#321d28;border-color:#784253}
+.match-instructions{font-size:13px;color:var(--muted);margin:-8px 0 14px}
+.matchgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.match-col{display:flex;flex-direction:column;gap:9px;min-width:0}
+.col-label{font-size:12px;color:var(--muted);padding:0 3px 3px}
+.matchgrid button{min-height:66px;text-align:right;font-size:14px;padding:12px;line-height:1.55}
+.matchgrid button.selected{outline:2px solid var(--accent);background:#244a56}
+.matchgrid button.done{background:#164638!important;border-color:#4eaf85!important;color:#d9fff0;opacity:1}
+.matchgrid button.wrong{animation:shake .22s linear}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.score{font-size:clamp(35px,8vw,50px);color:var(--accent);font-weight:800;line-height:1.3}
+.result-summary{background:#0c1b2d;border:1px solid #263d58;border-radius:15px;padding:17px;margin:15px 0}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap}
+.small-note{font-size:12px;color:var(--muted)}
+@media(max-width:620px){body{padding:9px}.card{border-radius:17px}.tabs{grid-template-columns:1fr}.tabs button{min-height:45px}.stats{gap:7px}.stat{padding:9px 5px}.stat strong{font-size:19px}.matchgrid{grid-template-columns:1fr;gap:17px}.matchgrid button{min-height:54px}.actions button,.result-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.study-tools{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:8px 0 15px;color:var(--muted);font-size:12px}
+.translation{display:inline-block;background:#0b2d36;border:1px solid #36717a;color:#d9fff7;border-radius:10px;padding:6px 10px;font-size:13px}
+.word{display:inline;border-radius:4px;cursor:pointer;text-decoration:underline dotted rgba(112,224,200,.55);text-underline-offset:3px}
+.word:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hintbox{margin:12px 0;padding:11px 14px;border:1px dashed #6b7890;border-radius:12px;background:#17263a;color:#dce9fa;font-size:14px}
+.mistake-panel{margin:20px 0;padding:16px;border:1px solid #784253;border-radius:15px;background:#251c2a}
+.mistake-panel li{margin:10px 0;padding:10px;background:#321f2b;border-radius:9px}
+#retryMistakes{margin-top:10px}
+</style><main><section class="card hero">
+<div class="eyebrow">مراجعة تفاعلية · Information Storage</div>
+<h1>بنك أسئلة نظم حفظ واسترجاع المعلومات</h1>
+<p class="muted intro">اختبر فهمك للمحتوى من خلال ثلاثة أنماط مختلفة. اختَر القسم وابدأ، وسيظهر لك التصحيح بعد كل إجابة.</p>
+<div class="stats">
+<div class="stat"><strong>50</strong><span>اختيار من متعدد</span></div>
+<div class="stat"><strong>50</strong><span>توصيل</span></div>
+<div class="stat"><strong>50</strong><span>صح أو خطأ</span></div>
+</div>
+<div class="tabs" role="group" aria-label="اختيار نوع الاختبار"><button class="active" data-mode="mcq">MCQ · 50</button><button data-mode="match">Matching · 50</button><button data-mode="tf">True / False · 50</button></div>
+<div class="mode-desc" id="modeName">اختيار من متعدد — اختر إجابة واحدة من أربع اختيارات، وستعرف الإجابة الصحيحة فورًا.</div>
+<div class="actions"><button class="primary" id="start">ابدأ الاختبار</button></div>
+<p class="small-note">الأسئلة مبنية على محتوى ملف الـPDF المرفق مع إعادة صياغة.</p>
+</section>
+<section class="card hidden" id="quiz"><div class="quizhead"><span class="pill" id="counter"></span><span class="pill" id="scoreNow"></span></div><div class="bar" role="progressbar" aria-label="تقدم الاختبار" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress"></span></div><div class="study-tools"><span>اضغط على أي كلمة إنجليزية لعرض ترجمتها.</span><span id="translation" class="translation hidden" role="status"></span></div><div id="area"></div><div class="actions"><button id="hintBtn">إظهار Hint</button><button class="primary" id="next" disabled>التالي</button><button id="quit">إنهاء والعودة</button></div></section>
+<section class="card hidden" id="result"><h2>انتهى الاختبار</h2><div class="result-summary"><div class="score" id="score"></div><p id="remark" class="muted"></p></div><section id="mistakePanel" class="mistake-panel hidden"><h3>مراجعة أخطائك</h3><p class="muted">هنا ستجد كل سؤال أو توصيل أخطأت فيه خلال المحاولة.</p><ol id="mistakeList"></ol><button class="primary" id="retryMistakes">حل الأخطاء مرة أخرى</button></section><div class="result-actions"><button class="primary" id="again">إعادة نفس القسم</button><button id="home">اختيار قسم آخر</button></div></section></main>
+<script>
+const B={"mcq": [{"q": "A company stores videos, PDFs and images without a fixed table structure. Which data type is this?", "o": ["Structured", "Unstructured", "Quasi-structured", "Relational"], "a": 1}, {"q": "Irregularly formatted text that can be organized with effort and tools is:", "o": ["Structured data", "Semi-structured data", "Quasi-structured data", "Information"], "a": 2}, {"q": "Raw facts become useful for decision-making when they are:", "o": ["Stored on SSD", "Processed and placed in context", "Copied to a data center", "Converted to protocols"], "a": 1}, {"q": "Which storage device uses flash memory?", "o": ["HDD", "SSD", "Magnetic tape", "Blu-ray"], "a": 1}, {"q": "Which grouping correctly represents the three main data-center components?", "o": ["Facility, IT equipment, support infrastructure", "Applications, employees, marketing", "Cloud, internet, social media", "CPU, keyboard, optical disc"], "a": 0}, {"q": "A company must prevent unauthorized modification of its information. Which property matters most?", "o": ["Availability", "Data integrity", "Capacity", "Scalability"], "a": 1}, {"q": "An administrator continuously gathers data about resource utilization. This activity is:", "o": ["Provisioning", "Monitoring", "Planning", "Maintenance"], "a": 1}, {"q": "Configuring and allocating resources to meet capacity, availability, performance and security requirements is:", "o": ["Reporting", "Provisioning", "Monitoring", "Classification"], "a": 1}, {"q": "Which sequence correctly represents the evolution of computing platforms?", "o": ["Mainframe/terminals → Client-server → Cloud/Big Data/Mobile/Social", "Client-server → Mainframe → Mobile", "Cloud → Mainframe → Client-server", "Mobile → Mainframe → Client-server"], "a": 0}, {"q": "Which cost challenge is associated with the first computing platform?", "o": ["IT silos", "High CAPEX and OPEX", "Lack of social networks", "Excessive mobile access"], "a": 1}, {"q": "Which challenge is associated with the second computing platform?", "o": ["IT silos", "No client-server architecture", "Only terminal access", "No personal computers"], "a": 0}, {"q": "Which item is NOT a third-platform pillar?", "o": ["Cloud", "Big Data", "Mobile", "Magnetic tape"], "a": 3}, {"q": "A user requests capacity through a portal and it is provisioned automatically without provider staff. Which cloud characteristic is shown?", "o": ["Measured service", "On-demand self-service", "Resource pooling", "Broad network access"], "a": 1}, {"q": "A cloud service is accessible through standard mechanisms over a network from different devices. This is:", "o": ["Broad network access", "Rapid elasticity", "Measured service", "Resource pooling"], "a": 0}, {"q": "A provider shares compute, memory, storage and bandwidth among multiple consumers. This is:", "o": ["Resource pooling", "Self-service", "Data integrity", "Interoperability"], "a": 0}, {"q": "Capacity scales outward when workload rises and inward when it falls. Which cloud characteristic enables this?", "o": ["Measured service", "Rapid elasticity", "Broad network access", "Veracity"], "a": 1}, {"q": "A platform meters resource use to control and optimize allocation. This is:", "o": ["Measured service", "Resource pooling", "Self-service", "Interoperability"], "a": 0}, {"q": "The provider manages physical facilities, while the customer controls OS, storage and deployed apps. Which model?", "o": ["SaaS", "PaaS", "IaaS", "Community cloud"], "a": 2}, {"q": "Developers deploy applications using supported languages without managing the infrastructure. This is:", "o": ["IaaS", "PaaS", "SaaS", "Private cloud"], "a": 1}, {"q": "Employees use a provider-managed webmail application through a browser. This is:", "o": ["IaaS", "PaaS", "SaaS", "Hybrid cloud"], "a": 2}, {"q": "A cloud is reserved for the exclusive use of one organization. It is:", "o": ["Public", "Private", "Hybrid", "Community"], "a": 1}, {"q": "An organization combines two or more distinct cloud infrastructures. This is:", "o": ["Private cloud", "Hybrid cloud", "Single-tenant local", "Public only"], "a": 1}, {"q": "A dataset is extremely large, arrives rapidly and has many forms. It is best described as:", "o": ["Metadata", "Big Data", "Data mart", "File system"], "a": 1}, {"q": "Which Big Data dimension concerns reliability and trustworthiness?", "o": ["Velocity", "Variety", "Veracity", "Volume"], "a": 2}, {"q": "A repository stores source-like data and structures it when accessed. It is a:", "o": ["Data warehouse", "Data lake", "Data mart", "Relational table"], "a": 1}, {"q": "Which distributed model supports batch processing and parallel computation across many servers?", "o": ["MapReduce", "SaaS", "LVM", "Client-server"], "a": 0}, {"q": "Analyzing relationships in social platforms to identify influential users is:", "o": ["Mobile computing", "Social Network Analysis", "Resource pooling", "Provisioning"], "a": 1}, {"q": "Accessing applications while travelling over a wireless network illustrates:", "o": ["Mobile computing", "Mainframe processing", "Data replication", "Measured service"], "a": 0}, {"q": "Systems exchange and use information through APIs, web services or middleware. This is:", "o": ["Scalability", "Interoperability", "Availability", "Capacity"], "a": 1}, {"q": "A business unit provisions IT resources for itself through a portal, treating IT as a service. This is:", "o": ["ITaaS operating-model transformation", "Mainframe migration", "Data integrity", "Disaster restart"], "a": 0}, {"q": "Which transformation includes standardization, consolidation and automation of infrastructure?", "o": ["Technology", "Skills", "Organizational", "Operating-model"], "a": 0}, {"q": "Cloud architect, service manager and capacity planner are examples of roles arising from:", "o": ["Organizational transformation", "Measured service", "Data-lake adoption", "Physical storage"], "a": 0}, {"q": "Developing new technical and soft skills is part of:", "o": ["Technology transformation", "Skills transformation", "Operating-model transformation", "Resource pooling"], "a": 1}, {"q": "Which is the correct bottom-to-top order of data-center infrastructure layers?", "o": ["Physical → Virtual → Software-defined → Orchestration → Services", "Services → Physical → Orchestration → Virtual", "Virtual → Physical → Services → Software-defined", "Orchestration → Services → Physical → Virtual"], "a": 0}, {"q": "Which software abstracts physical compute, storage and network resources into virtual resources?", "o": ["Virtualization software", "Service catalog", "Antivirus", "Self-service portal"], "a": 0}, {"q": "Centralized, automated, policy-driven management of heterogeneous resources describes:", "o": ["Software-defined infrastructure", "Manual provisioning", "A motherboard", "A directory"], "a": 0}, {"q": "Which layer coordinates tasks and invokes provisioning across components?", "o": ["Physical infrastructure", "Orchestration", "Service catalog", "Secondary storage"], "a": 1}, {"q": "Which component presents the IT resources offered as services?", "o": ["Service catalog", "Chipset", "Resource pool", "Swap space"], "a": 0}, {"q": "Which component contains service descriptions, service types and costs?", "o": ["Self-service portal", "Service catalog", "Motherboard", "Firewall"], "a": 0}, {"q": "Which set contains proactive business-continuity measures?", "o": ["Disaster recovery and restart", "Impact analysis, risk assessment, backup and replication", "Firewall and antivirus", "Application hosting and email"], "a": 1}, {"q": "Disaster recovery and disaster restart are categorized as:", "o": ["Proactive measures", "Reactive measures", "Cloud service models", "Monitoring processes"], "a": 1}, {"q": "Firewalls, intrusion detection/prevention and antivirus are examples of:", "o": ["Technical security mechanisms", "Administrative security mechanisms", "Deployment models", "Storage interfaces"], "a": 0}, {"q": "Security mechanisms help a data center satisfy:", "o": ["GRC requirements", "Floor-space requirements only", "Application hosting only", "Compute communication only"], "a": 0}, {"q": "Configuration, capacity, availability, problem resolution and monitoring are included in:", "o": ["Management", "Orchestration", "Virtual infrastructure", "Physical infrastructure"], "a": 0}, {"q": "Applications are deployed on compute clusters mainly for:", "o": ["Increasing floor space", "High availability and workload balancing", "Avoiding resource sharing", "Replacing OS with firmware"], "a": 1}, {"q": "Which component is a group of motherboard microchips managing processor access to RAM and peripheral ports?", "o": ["Motherboard", "Chipset", "ROM", "SSD"], "a": 1}, {"q": "Which PCB holds the processor, RAM, ROM, network and I/O ports?", "o": ["Chipset", "Motherboard", "Logical volume", "Swap file"], "a": 1}, {"q": "The storage-drive area used as virtual memory, and the process moving inactive pages to it, are:", "o": ["Logical volume and concatenation", "Swap space and paging", "Directory and metadata", "Volume group and partitioning"], "a": 1}, {"q": "Which component manages volume groups and logical volumes between the file system and physical drives?", "o": ["VMM", "MMU", "LVM", "Chipset"], "a": 2}, {"q": "Multiple compute systems working together as one logical system form a:", "o": ["Compute cluster", "Single motherboard", "Optical storage", "Standalone terminal"], "a": 0}], "tf": [{"q": "Physical infrastructure is the foundation layer of data-center infrastructure.", "a": true}, {"q": "Compute, storage and network devices do not require system software or protocols.", "a": false}, {"q": "A resource pool aggregates processing power, memory, storage and network bandwidth.", "a": true}, {"q": "Software-defined infrastructure can only be deployed on the virtual layer.", "a": false}, {"q": "Selecting a service from the service catalog triggers an orchestration workflow.", "a": true}, {"q": "Business continuity aims to maintain uninterrupted services and mitigate downtime.", "a": true}, {"q": "Disaster recovery and disaster restart are proactive continuity measures.", "a": false}, {"q": "Firewall, intrusion detection/prevention and antivirus are administrative security mechanisms.", "a": false}, {"q": "A compute cluster contains two or more compute systems that work together and share resources.", "a": true}, {"q": "RAM is persistent semiconductor memory that stores boot and device firmware.", "a": false}, {"q": "The operating system mediates between the user and hardware and provides a user interface.", "a": true}, {"q": "The MMU maps virtual addresses to physical addresses, while the VMM manages memory allocation.", "a": true}, {"q": "LVM prevents administrators from changing storage allocation while applications are running.", "a": false}, {"q": "Partitioning groups multiple physical drives into one large logical volume.", "a": false}, {"q": "A file-system block is the smallest allocation unit and its size is fixed at creation.", "a": true}, {"q": "Every blade server has its own independent power and cooling units, monitor, keyboard and mouse.", "a": false}, {"q": "Cloud computing provides convenient on-demand network access with minimal management effort.", "a": true}, {"q": "On-demand self-service requires a provider employee for each provisioning request.", "a": false}, {"q": "Broad network access makes capabilities available through standard network mechanisms.", "a": true}, {"q": "Resource pooling serves multiple consumers through a multi-tenant model.", "a": true}, {"q": "Rapid elasticity allows capabilities to scale outward and inward.", "a": true}, {"q": "Measured service uses metering to control and optimize resource use.", "a": true}, {"q": "A private cloud is provisioned for exclusive use by a single organization.", "a": true}, {"q": "A hybrid cloud consists only of a private cloud hosted on-premises.", "a": false}, {"q": "Veracity refers to the quality and trustworthiness of Big Data.", "a": true}, {"q": "A data lake structures all source data before storing it.", "a": false}, {"q": "MapReduce supports batch processing and parallel computation across many servers.", "a": true}, {"q": "Social Network Analysis studies relationship patterns in social networks.", "a": true}, {"q": "Mobile computing enables remote access to applications over wireless networks.", "a": true}, {"q": "Interoperability enables systems to exchange and use information through APIs and middleware.", "a": true}, {"q": "The first computing platform was based on client-server architecture.", "a": false}, {"q": "IT silos were identified as a challenge of the second platform.", "a": true}, {"q": "The four third-platform pillars include cloud, big data, mobile and social.", "a": true}, {"q": "IaaS consumers manage the provider's physical data-center facilities.", "a": false}, {"q": "PaaS consumers deploy applications using supported languages and tools.", "a": true}, {"q": "SaaS users access provider-managed applications through browsers or client interfaces.", "a": true}, {"q": "The physical infrastructure layer executes requests such as storing data and running programs.", "a": true}, {"q": "Virtualization software abstracts physical compute, storage and network resources.", "a": true}, {"q": "Software-defined infrastructure is characterized by decentralized, manual management.", "a": false}, {"q": "The orchestration layer coordinates tasks and invokes provisioning across components.", "a": true}, {"q": "The service catalog presents information about IT resources offered as services.", "a": true}, {"q": "The self-service portal contains service descriptions, types and costs.", "a": true}, {"q": "Backup and replication are listed among proactive business-continuity solutions.", "a": true}, {"q": "GRC stands for governance, risk and compliance.", "a": true}, {"q": "Management is a cross-layer function in data-center infrastructure.", "a": true}, {"q": "A compute cluster is logically viewed as a single system.", "a": true}, {"q": "The chipset manages selected motherboard functions, including processor access to RAM and ports.", "a": true}, {"q": "The motherboard is a PCB that holds major components and ports.", "a": true}, {"q": "Swap space is used as virtual memory, and paging moves inactive pages to it.", "a": true}, {"q": "LVM manages volume groups and logical volumes between the file system and physical drives.", "a": true}], "match": [{"l": "Second computing platform", "r": "Client-server model"}, {"l": "CAPEX and OPEX", "r": "Major cost challenge associated with the first platform"}, {"l": "Self-service portal", "r": "Database of service descriptions, types and costs"}, {"l": "Security", "r": "Prevention of unauthorized access to IT equipment and data"}, {"l": "GRC", "r": "Governance, risk and compliance"}, {"l": "Resource pooling", "r": "Provider resources shared among multiple consumers"}, {"l": "PaaS", "r": "Consumer deploys applications using supported languages and tools"}, {"l": "Veracity", "r": "Big Data dimension concerning quality and trustworthiness"}, {"l": "Software-defined infrastructure", "r": "Centralized, automated and policy-driven resource management"}, {"l": "Third computing platform", "r": "Cloud, Big Data, Mobile and Social"}, {"l": "Rapid elasticity", "r": "Capabilities scale rapidly outward and inward"}, {"l": "Big Data", "r": "High volume, velocity and variety information assets"}, {"l": "Virtual infrastructure", "r": "Abstracts physical resources into virtual resources"}, {"l": "Social Network Analysis", "r": "Analysis of social relationship patterns and influential people"}, {"l": "Semi-structured data", "r": "Text files with an apparent pattern that enables analysis"}, {"l": "Unstructured data", "r": "Data with no inherent structure, often stored as varied files"}, {"l": "Private cloud", "r": "Cloud infrastructure for exclusive use by one organization"}, {"l": "Structured data", "r": "Data with a defined data model, format and structure"}, {"l": "Physical infrastructure", "r": "Foundation layer executing physical compute, storage and network requests"}, {"l": "SaaS", "r": "Consumer uses provider-managed applications"}, {"l": "Planning", "r": "Estimating resources needed for future operations"}, {"l": "Performance", "r": "High throughput and low latency for mixed workloads"}, {"l": "MapReduce", "r": "Distributed batch-processing and parallel-computation model"}, {"l": "Hybrid cloud", "r": "Composition of two or more distinct cloud infrastructures"}, {"l": "Business continuity", "r": "Supports uninterrupted services and mitigates downtime"}, {"l": "Reporting", "r": "Presentation of resource performance, capacity and utilization"}, {"l": "Scalability", "r": "Accommodation of major changes in workload and data volume"}, {"l": "Virtualization software", "r": "Creates virtual resources from physical resource pools"}, {"l": "Manageability", "r": "Single-pane management, automation and orchestration"}, {"l": "Broad network access", "r": "Network availability through standard access mechanisms"}, {"l": "On-demand self-service", "r": "Automatic provisioning without human interaction"}, {"l": "Provisioning", "r": "Configuration and allocation of resources to meet requirements"}, {"l": "First computing platform", "r": "Mainframe, mini computer and terminal model"}, {"l": "IT silos", "r": "A key challenge associated with the second platform"}, {"l": "Data lake", "r": "Stores source-like data and structures/analyzes it on access"}, {"l": "IaaS", "r": "Consumer controls OS, storage and deployed applications"}, {"l": "Data integrity", "r": "Accuracy and protection from unauthorized modification"}, {"l": "Quasi-structured data", "r": "Erratically formatted text that can be organized with effort and tools"}, {"l": "Proactive continuity measures", "r": "Impact analysis, risk assessment, backup and replication"}, {"l": "Interoperability", "r": "Systems share and use information through APIs or middleware"}, {"l": "Service catalog", "r": "Presents information about IT resources offered as services"}, {"l": "Mobile computing", "r": "Remote access to applications over wireless networks"}, {"l": "Capacity", "r": "Sufficient space and resources for operations"}, {"l": "Measured service", "r": "Resource use is controlled and optimized through metering"}, {"l": "Maintenance", "r": "Keeping resources functioning and resolving incidents"}, {"l": "Orchestration layer", "r": "Automates coordination and management of tasks across layers"}, {"l": "Reactive continuity measures", "r": "Disaster recovery and disaster restart"}, {"l": "ITaaS", "r": "Operating model where resources are provisioned as services"}, {"l": "Availability", "r": "Critical services remain available after a disruptive event"}, {"l": "Monitoring", "r": "Continuous collection of information about resources"}]};let mode='mcq',items=[],i=0,score=0,done=false,chosen=null,matched=new Set(),order=[];
+let mistakes=[],reviewing=false,reviewTotal=50;
+const dictionary={
+'structured':'منظَّم','unstructured':'غير منظَّم','semi-structured':'شبه منظَّم','quasi-structured':'شبه منظَّم بدرجة غير كاملة',
+'information':'معلومات','data':'بيانات','storage':'تخزين','retrieval':'استرجاع','device':'جهاز','flash':'ذاكرة فلاش',
+'facility':'منشأة','infrastructure':'بنية تحتية','integrity':'سلامة البيانات','availability':'الإتاحة','capacity':'السعة',
+'scalability':'قابلية التوسع','monitoring':'المراقبة','provisioning':'تجهيز وتخصيص الموارد','planning':'التخطيط',
+'maintenance':'الصيانة','reporting':'إعداد التقارير','security':'الأمان','performance':'الأداء','virtualization':'المحاكاة الافتراضية',
+'virtual':'افتراضي','physical':'فعلي / مادي','resource':'مورد','resources':'موارد','pooling':'تجميع الموارد',
+'cloud':'السحابة','computing':'الحوسبة','network':'شبكة','access':'وصول','broad':'واسع','measured':'مقاس',
+'service':'خدمة','self-service':'خدمة ذاتية','on-demand':'حسب الطلب','elasticity':'المرونة','rapid':'سريع',
+'consumer':'مستهلك','provider':'مقدم الخدمة','application':'تطبيق','applications':'تطبيقات','deploy':'ينشر / يثبت',
+'operating system':'نظام التشغيل','storage device':'جهاز تخزين','database':'قاعدة بيانات','file system':'نظام ملفات',
+'data center':'مركز بيانات','compute':'معالجة حاسوبية','cluster':'عنقود','clusters':'عناقيد','mainframe':'حاسوب مركزي',
+'terminal':'طرفية','client-server':'عميل وخادم','mobile':'محمول','social':'اجتماعي','big data':'البيانات الضخمة',
+'volume':'حجم','velocity':'سرعة','variety':'تنوع','veracity':'موثوقية البيانات','virtual infrastructure':'بنية تحتية افتراضية',
+'physical infrastructure':'بنية تحتية مادية','software-defined':'معرّف برمجيًا','orchestration':'تنسيق آلي',
+'layer':'طبقة','layers':'طبقات','management':'إدارة','automated':'مؤتمت','centralized':'مركزي',
+'governance':'حوكمة','risk':'مخاطر','compliance':'امتثال','business continuity':'استمرارية الأعمال',
+'backup':'نسخة احتياطية','replication':'نسخ متماثل','disaster recovery':'التعافي من الكوارث',
+'private cloud':'سحابة خاصة','public cloud':'سحابة عامة','hybrid cloud':'سحابة هجينة',
+'iaas':'البنية التحتية كخدمة','paas':'المنصة كخدمة','saas':'البرمجيات كخدمة','itaas':'تقنية المعلومات كخدمة',
+'mapreduce':'نموذج MapReduce للمعالجة الموزعة','interoperability':'قابلية التشغيل البيني',
+'partition':'تقسيم','partitioning':'تقسيم','memory':'ذاكرة','virtual memory':'ذاكرة افتراضية',
+'ram':'ذاكرة الوصول العشوائي','rom':'ذاكرة القراءة فقط','hdd':'قرص صلب','ssd':'قرص الحالة الصلبة',
+'tape':'شريط','magnetic':'مغناطيسي','optical':'ضوئي','latency':'زمن الاستجابة','throughput':'معدل النقل',
+'cost':'تكلفة','high':'مرتفع','low':'منخفض','shared':'مشترك','multiple':'متعدد','organization':'مؤسسة',
+'continuous':'مستمر','collects':'يجمع','collection':'جمع','accuracy':'الدقة','unauthorized':'غير مصرّح به',
+'modification':'تعديل','prevent':'يمنع','automatically':'تلقائيًا','without':'بدون','human':'بشري',
+'interaction':'تفاعل','standard':'قياسي','mechanisms':'آليات','rapidly':'بسرعة','outward':'للزيادة',
+'inward':'للانخفاض','resources utilization':'استخدام الموارد','utilization':'معدل الاستخدام',
+'future':'مستقبلي','operations':'عمليات','uninterrupted':'دون انقطاع','downtime':'وقت التوقف',
+'analysis':'تحليل','social network analysis':'تحليل الشبكات الاجتماعية','influential':'مؤثر',
+'patterns':'أنماط','relationship':'علاقة','relationships':'علاقات','text':'نص','format':'تنسيق',
+'formats':'تنسيقات','fixed':'ثابت','table':'جدول','structure':'بنية','defined':'محدد',
+'model':'نموذج','quality':'جودة','trustworthiness':'الجدارة بالثقة','source-like':'شبيه بالمصدر',
+'irregularly':'بشكل غير منتظم','formatted':'منسق','effort':'مجهود','tools':'أدوات','estimation':'تقدير',
+'allocating':'تخصيص','allocation':'تخصيص','configuration':'تهيئة','configure':'يهيئ',
+'challenge':'تحدٍّ','challenges':'تحديات','evolution':'تطور','platform':'منصة','platforms':'منصات',
+'first':'الأول','second':'الثاني','third':'الثالث','correctly':'بشكل صحيح','represents':'يمثل',
+'preventing':'منع','unauthorized access':'وصول غير مصرّح به','support':'دعم','supports':'يدعم',
+'consumer controls':'يتحكم المستهلك في','exclusive use':'استخدام حصري','one organization':'مؤسسة واحدة',
+"digital universe":"العالم الرقمي",
+"annual generation":"الإنتاج السنوي",
+"structured data":"بيانات منظَّمة",
+"semi-structured data":"بيانات شبه منظَّمة",
+"quasi-structured data":"بيانات شبه منظَّمة بصعوبة",
+"unstructured data":"بيانات غير منظَّمة",
+"data model":"نموذج البيانات",
+"defined data model":"نموذج بيانات محدد",
+"data format":"تنسيق البيانات",
+"textual data":"بيانات نصية",
+"erratic formats":"تنسيقات غير منتظمة",
+"software tools":"أدوات برمجية",
+"clickstream data":"بيانات مسار النقرات",
+"text documents":"مستندات نصية",
+"storage device":"جهاز تخزين",
+"flash-based":"معتمد على ذاكرة فلاش",
+"hard disk drive":"محرك أقراص صلبة",
+"solid state drive":"محرك أقراص الحالة الصلبة",
+"blu-ray disc":"قرص بلو راي",
+"magnetic tape":"شريط مغناطيسي",
+"data center":"مركز بيانات",
+"it equipment":"معدات تقنية المعلومات",
+"support infrastructure":"بنية تحتية داعمة",
+"unauthorized modification":"تعديل غير مصرّح به",
+"data integrity":"سلامة البيانات",
+"critical services":"خدمات أساسية",
+"disruptive event":"حدث معطِّل",
+"unauthorized access":"وصول غير مصرّح به",
+"massive changes":"تغيرات كبيرة",
+"workloads":"أعباء العمل",
+"data volume":"حجم البيانات",
+"high throughput":"معدل نقل مرتفع",
+"low latency":"زمن استجابة منخفض",
+"single-pane management":"إدارة من واجهة موحدة",
+"key characteristics":"خصائص أساسية",
+"data center management":"إدارة مركز البيانات",
+"resource performance":"أداء الموارد",
+"resource utilization":"استغلال الموارد",
+"future business operations":"عمليات الأعمال المستقبلية",
+"operational requirements":"متطلبات التشغيل",
+"resolve incidents":"معالجة الحوادث",
+"computing platforms":"منصات الحوسبة",
+"first platform":"المنصة الأولى",
+"second platform":"المنصة الثانية",
+"third platform":"المنصة الثالثة",
+"mainframe":"حاسوب مركزي",
+"mini computer":"حاسوب متوسط الحجم",
+"mini computers":"حواسيب متوسطة الحجم",
+"client/server architecture":"معمارية العميل والخادم",
+"client-server":"العميل والخادم",
+"it silos":"جزر تقنية المعلومات المنعزلة",
+"user base":"قاعدة المستخدمين",
+"capital expenditure":"نفقات رأسمالية",
+"operating expenditure":"نفقات تشغيلية",
+"capex":"النفقات الرأسمالية",
+"opex":"النفقات التشغيلية",
+"floor space":"مساحة أرضية",
+"cabling complexity":"تعقيد الكابلات",
+"cloud computing":"الحوسبة السحابية",
+"ubiquitous access":"وصول متاح في كل مكان",
+"on-demand network access":"وصول شبكي حسب الطلب",
+"minimal management effort":"أقل مجهود إداري",
+"service provider interaction":"التفاعل مع مقدم الخدمة",
+"on-demand self-service":"الخدمة الذاتية حسب الطلب",
+"broad network access":"الوصول الواسع عبر الشبكة",
+"resource pooling":"تجميع الموارد",
+"rapid elasticity":"مرونة سريعة",
+"measured service":"خدمة مقاسة",
+"multi-tenant model":"نموذج متعدد المستأجرين",
+"standard mechanisms":"آليات قياسية",
+"computing capabilities":"قدرات الحوسبة",
+"cloud service model":"نموذج خدمة سحابية",
+"infrastructure as a service":"البنية التحتية كخدمة",
+"platform as a service":"المنصة كخدمة",
+"software as a service":"البرمجيات كخدمة",
+"host firewall":"جدار حماية المضيف",
+"underlying infrastructure":"البنية التحتية الأساسية",
+"programming languages":"لغات البرمجة",
+"web-based email":"بريد إلكتروني عبر الويب",
+"deployment model":"نموذج النشر",
+"private cloud":"سحابة خاصة",
+"public cloud":"سحابة عامة",
+"community cloud":"سحابة مجتمعية",
+"hybrid cloud":"سحابة هجينة",
+"cloud infrastructure":"بنية تحتية سحابية",
+"information assets":"أصول المعلومات",
+"big data":"البيانات الضخمة",
+"high volume":"حجم كبير",
+"high velocity":"سرعة عالية",
+"high variety":"تنوع كبير",
+"technical architectures":"معماريات تقنية",
+"analytical methods":"أساليب تحليلية",
+"data quality":"جودة البيانات",
+"reliability":"الموثوقية",
+"trustworthiness":"الجدارة بالثقة",
+"data repository":"مستودع بيانات",
+"data warehouse":"مستودع بيانات تحليلي",
+"data lake":"بحيرة بيانات",
+"source format":"تنسيق المصدر",
+"exact copy":"نسخة مطابقة",
+"near-exact copy":"نسخة شبه مطابقة",
+"batch processing":"معالجة على دفعات",
+"parallel computation":"حوسبة متوازية",
+"distributed architecture":"معمارية موزعة",
+"social network analysis":"تحليل الشبكات الاجتماعية",
+"relationship patterns":"أنماط العلاقات",
+"influential people":"أشخاص مؤثرون",
+"mobile computing":"الحوسبة المتنقلة",
+"wireless network":"شبكة لاسلكية",
+"on the go":"أثناء التنقل",
+"third platform infrastructure":"البنية التحتية للمنصة الثالثة",
+"application programming interface":"واجهة برمجة التطبيقات",
+"apis":"واجهات برمجة التطبيقات",
+"web services":"خدمات الويب",
+"middleware":"برمجيات وسيطة",
+"operating model transformation":"تحول نموذج التشغيل",
+"it as a service":"تقنية المعلومات كخدمة",
+"itaas":"تقنية المعلومات كخدمة",
+"self-service portal":"بوابة الخدمة الذاتية",
+"lines of business":"قطاعات الأعمال",
+"organizational transformation":"التحول التنظيمي",
+"cloud architect":"مهندس معماري سحابي",
+"service manager":"مدير خدمات",
+"capacity planner":"مخطط السعة",
+"technology transformation":"التحول التقني",
+"application transformation":"تحول التطبيقات",
+"infrastructure transformation":"تحول البنية التحتية",
+"standardization":"توحيد قياسي",
+"consolidation":"دمج",
+"skills transformation":"تحول المهارات",
+"soft skills":"مهارات شخصية",
+"physical infrastructure":"البنية التحتية المادية",
+"virtual infrastructure":"البنية التحتية الافتراضية",
+"software-defined infrastructure":"البنية التحتية المعرفة برمجيًا",
+"resource pool":"مجموعة موارد",
+"processing power":"قدرة المعالجة",
+"memory":"ذاكرة",
+"network bandwidth":"عرض نطاق الشبكة",
+"virtualization software":"برمجيات المحاكاة الافتراضية",
+"orchestration layer":"طبقة التنسيق الآلي",
+"services layer":"طبقة الخدمات",
+"security layer":"طبقة الأمن",
+"management layer":"طبقة الإدارة",
+"service catalog":"كتالوج الخدمات",
+"service catalogue":"كتالوج الخدمات",
+"workflow":"سير العمل",
+"provisioning tasks":"مهام تخصيص الموارد",
+"business continuity":"استمرارية الأعمال",
+"uninterrupted services":"خدمات دون انقطاع",
+"downtime":"وقت التوقف",
+"disaster recovery":"التعافي من الكوارث",
+"disaster restart":"إعادة التشغيل بعد الكارثة",
+"security mechanisms":"آليات الأمن",
+"intrusion detection":"اكتشاف التسلل",
+"intrusion prevention":"منع التسلل",
+"intrusion detection and prevention systems":"أنظمة اكتشاف التسلل ومنعه",
+"antivirus":"مضاد فيروسات",
+"administrative security":"الأمن الإداري",
+"technical mechanisms":"آليات تقنية",
+"security policies":"سياسات الأمن",
+"personnel policies":"سياسات العاملين",
+"standard procedures":"إجراءات قياسية",
+"governance":"الحوكمة",
+"risk assessment":"تقييم المخاطر",
+"compliance":"الامتثال",
+"governance risk and compliance":"الحوكمة والمخاطر والامتثال",
+"business impact analysis":"تحليل أثر الأعمال",
+"backup":"نسخ احتياطي",
+"replication":"نسخ متماثل",
+"storage infrastructure":"بنية تخزين",
+"capacity management":"إدارة السعة",
+"availability management":"إدارة الإتاحة",
+"problem resolution":"حل المشكلات",
+"storage operation management":"إدارة عمليات التخزين",
+"heterogeneous resources":"موارد غير متجانسة",
+"policy-driven":"قائم على السياسات",
+"centralized":"مركزي",
+"automated":"مؤتمت",
+"abstracts":"يجرّد",
+"abstract":"تجريد",
+"physical resource pools":"مجموعات الموارد المادية",
+"virtual resources":"موارد افتراضية",
+"cross-layer function":"وظيفة عابرة للطبقات",
+"cross-layer functions":"وظائف عابرة للطبقات",
+"efficient administration":"إدارة فعالة",
+"business requirements":"متطلبات الأعمال",
+"converged":"متقارب / موحّد",
+"compute-to-compute communication":"اتصال بين أنظمة المعالجة",
+"application hosting":"استضافة التطبيقات",
+"file services":"خدمات الملفات",
+"storage capacity":"سعة التخزين",
+"compute system":"نظام حوسبة",
+"compute cluster":"عنقود حوسبة",
+"compute clusters":"عناقيد حوسبة",
+"network resources":"موارد الشبكة",
+"storage resources":"موارد التخزين",
+"random-access memory":"ذاكرة الوصول العشوائي",
+"read-only memory":"ذاكرة القراءة فقط",
+"volatile memory":"ذاكرة متطايرة",
+"persistent memory":"ذاكرة دائمة",
+"semiconductor memory":"ذاكرة أشباه الموصلات",
+"firmware":"برمجيات ثابتة",
+"device-specific":"خاص بالجهاز",
+"operating system":"نظام التشغيل",
+"user interface":"واجهة المستخدم",
+"graphical user interface":"واجهة مستخدم رسومية",
+"command line":"سطر الأوامر",
+"virtual memory":"الذاكرة الافتراضية",
+"memory management unit":"وحدة إدارة الذاكرة",
+"virtual memory manager":"مدير الذاكرة الافتراضية",
+"virtual address":"عنوان افتراضي",
+"physical address":"عنوان فعلي",
+"physical memory":"الذاكرة الفعلية",
+"memory allocation":"تخصيص الذاكرة",
+"logical volume manager":"مدير وحدات التخزين المنطقية",
+"storage allocation":"تخصيص التخزين",
+"logical volume":"وحدة تخزين منطقية",
+"logical volumes":"وحدات تخزين منطقية",
+"physical volume":"وحدة تخزين فعلية",
+"physical volumes":"وحدات تخزين فعلية",
+"volume group":"مجموعة وحدات تخزين",
+"volume groups":"مجموعات وحدات تخزين",
+"file system":"نظام الملفات",
+"file systems":"أنظمة الملفات",
+"file system block":"كتلة نظام الملفات",
+"file system blocks":"كتل نظام الملفات",
+"block size":"حجم الكتلة",
+"smallest unit":"أصغر وحدة",
+"swap space":"مساحة التبديل",
+"page file":"ملف ترحيل الصفحات",
+"swap file":"ملف التبديل",
+"paging":"ترحيل الصفحات",
+"inactive pages":"صفحات غير نشطة",
+"secondary storage":"تخزين ثانوي",
+"motherboard":"اللوحة الأم",
+"printed circuit board":"لوحة دوائر مطبوعة",
+"pcb":"لوحة دوائر مطبوعة",
+"chipset":"مجموعة الشرائح",
+"processor":"المعالج",
+"peripheral ports":"منافذ الأجهزة الطرفية",
+"input/output ports":"منافذ الإدخال والإخراج",
+"i/o ports":"منافذ الإدخال والإخراج",
+"gpu":"وحدة معالجة الرسوميات",
+"graphics processing unit":"وحدة معالجة الرسوميات",
+"nic":"بطاقة واجهة الشبكة",
+"network interface card":"بطاقة واجهة الشبكة",
+"system calls":"استدعاءات النظام",
+"application programming interfaces":"واجهات برمجة التطبيقات",
+"api":"واجهة برمجة التطبيقات",
+"metadata":"بيانات وصفية",
+"directories":"مجلدات",
+"directory":"مجلد",
+"hierarchical structure":"بنية هرمية",
+"file attributes":"خصائص الملف",
+"unique identifier":"معرّف فريد",
+"storage mapping":"ربط مواقع التخزين",
+"logical extents":"امتدادات منطقية",
+"disk sectors":"قطاعات القرص",
+"fragmented":"مجزأ / متفتت",
+"fragmentation":"التجزئة",
+"contiguous":"متجاور",
+"concatenation":"الضم المتتابع",
+"partitioning":"تقسيم",
+"partition":"قسم / تجزئة",
+"host":"النظام المضيف",
+"rack-mounted":"مثبت على حامل",
+"rack-mounted compute system":"نظام حوسبة مثبت على حامل",
+"tower compute system":"نظام حوسبة برجي",
+"blade compute system":"نظام حوسبة نصلي",
+"blade server":"خادم نصلي",
+"blade enclosure":"هيكل الخوادم النصلية",
+"rack bay":"فتحة في حامل الخوادم",
+"bays":"فتحات التثبيت",
+"enclosure":"هيكل / صندوق",
+"high-speed bus":"ناقل عالي السرعة",
+"high density":"كثافة عالية",
+"energy efficiency":"كفاءة الطاقة",
+"scalability":"قابلية التوسع",
+"cooling unit":"وحدة تبريد",
+"power supply":"مزود طاقة",
+"standalone enclosure":"هيكل مستقل",
+"cabling":"تمديد الكابلات",
+"workload balancing":"موازنة أعباء العمل",
+"high availability":"إتاحة عالية",
+"system software":"برمجيات النظام",
+"protocols":"بروتوكولات",
+"peripheral":"طرفي",
+"integrated components":"مكونات مدمجة",
+"storage drive":"محرك تخزين",
+"storage drives":"محركات تخزين",
+"logical component":"مكوّن منطقي",
+"physical component":"مكوّن مادي",
+"physical components":"مكونات مادية",
+"logical components":"مكونات منطقية",
+"boot":"الإقلاع",
+"power management":"إدارة الطاقة",
+"volatile storage":"تخزين متطاير",
+"persistent storage":"تخزين دائم",
+"system hardware":"عتاد النظام",
+"user of a compute system":"مستخدم نظام الحوسبة",
+"processor access":"وصول المعالج",
+"applications":"تطبيقات",
+"application":"تطبيق",
+"execute":"ينفّذ",
+"executes":"ينفّذ",
+"operations":"عمليات",
+"manages":"يدير",
+"management":"إدارة",
+"allocation":"تخصيص",
+"resources":"موارد",
+"resource":"مورد",
+"requirements":"متطلبات",
+"configuration":"تهيئة",
+"configure":"يهيئ",
+"monitoring":"مراقبة",
+"maintenance":"صيانة",
+"reporting":"إعداد التقارير",
+"planning":"تخطيط",
+"availability":"الإتاحة",
+"integrity":"سلامة",
+"security":"أمن",
+"capacity":"سعة",
+"performance":"أداء",
+"manageability":"قابلية الإدارة",
+"throughput":"معدل النقل",
+"latency":"زمن الاستجابة",
+"elasticity":"المرونة",
+"interoperability":"قابلية التشغيل البيني",
+"variety":"التنوع",
+"velocity":"السرعة",
+"veracity":"موثوقية البيانات",
+"volume":"الحجم",
+"accuracy":"الدقة",
+"efficiency":"الكفاءة",
+"efficient":"فعّال",
+"intermediary":"وسيط",
+"intermediate layer":"طبقة وسيطة",
+"abstraction":"التجريد",
+"deployment":"نشر / إتاحة",
+"deploy":"ينشر",
+"provision":"يخصص الموارد",
+"provisioning":"تخصيص الموارد",
+"consumer":"المستهلك",
+"provider":"مقدم الخدمة",
+"consumer-created":"أنشأه المستهلك",
+"underlying":"أساسي",
+"supported":"مدعوم",
+"capabilities":"قدرات",
+"capability":"قدرة",
+"unilaterally":"بشكل منفرد",
+"automatically":"تلقائيًا",
+"interaction":"تفاعل",
+"multiple":"متعدد",
+"exclusive use":"استخدام حصري",
+"single organization":"مؤسسة واحدة",
+"composition":"تكوين",
+"distinct":"متميز / منفصل",
+"repository":"مستودع",
+"exact":"مطابق",
+"near-exact":"شبه مطابق",
+"organizes":"ينظم",
+"analyzes":"يحلل",
+"accessed":"يتم الوصول إليه",
+"distributed":"موزع",
+"architecture":"معمارية",
+"batch-processing":"معالجة دفعية",
+"parallel":"متوازي",
+"patterns":"أنماط",
+"remotely":"عن بُعد",
+"accessed through":"يتم الوصول إليه عبر",
+"transformation":"تحول",
+"adoption":"تبنّي",
+"emergence":"ظهور",
+"roles":"أدوار",
+"automation":"أتمتة",
+"technical skills":"مهارات تقنية",
+"arrangement":"ترتيب",
+"coordination":"تنسيق",
+"invoke":"يستدعي",
+"invoked":"يتم استدعاؤه",
+"presents":"يعرض",
+"description":"وصف",
+"cost":"تكلفة",
+"proactive":"استباقي",
+"reactive":"تفاعلي",
+"mitigate":"يخفف",
+"impact":"أثر",
+"incident":"حادث",
+"incidents":"حوادث",
+"uninterrupted":"دون انقطاع",
+"firewall":"جدار حماية",
+"intrusion":"تسلل",
+"personnel":"العاملون",
+"policies":"سياسات",
+"procedures":"إجراءات",
+"administrator":"مسؤول النظام",
+"administrators":"مسؤولو النظام",
+"standardized":"موحّد",
+"interconnected":"مترابطة",
+"integrated":"مدمج",
+"independent":"مستقل",
+"significant":"كبير / ملحوظ",
+"occupies":"يشغل",
+"reduces":"يقلل",
+"generates":"ينتج",
+"requires":"يتطلب",
+"containing":"يحتوي على",
+"inactive":"غير نشط",
+"logical":"منطقي",
+"physical":"مادي",
+"virtual":"افتراضي",
+"persistent":"دائم",
+"volatile":"متطاير",
+"heterogeneous":"غير متجانس",
+"unstructured":"غير منظم",
+"erratic":"غير منتظم",
+"apparent pattern":"نمط ظاهر",
+"decision-making":"اتخاذ القرار",
+"interpretation":"تفسير",
+"raw facts":"حقائق خام",
+"context":"سياق",
+"collection":"مجموعة / تجميع",
+"collected":"مجمّع",
+"enable":"يتيح",
+"ensures":"يضمن",
+"ensuring":"ضمان",
+"accommodating":"استيعاب",
+"optimal":"مثالي",
+"mixed workloads":"أعباء عمل متنوعة",
+"single-pane":"واجهة موحدة",
+"orchestration":"تنسيق آلي",
+"utilization":"استغلال",
+"estimating":"تقدير",
+"estimate":"يقدّر",
+"proper functioning":"عمل سليم",
+"resolving":"معالجة",
+"disruptive":"معطّل",
+"massive":"ضخم",
+"convenient":"ملائم",
+"ubiquitous":"متاح في كل مكان",
+"rapidly":"بسرعة",
+"elastically":"بمرونة",
+"released":"يتم تحريره",
+"metering":"قياس الاستهلاك",
+"optimize":"يحسّن",
+"pooled":"مجمّع",
+"serve":"يخدم",
+"multiple consumers":"مستهلكين متعددين",
+"limited":"محدود",
+"interfaces":"واجهات",
+"browser":"متصفح",
+"browsers":"متصفحات",
+"exclusive":"حصري",
+"comprises":"يتكون من",
+"comprising":"مكوّن من",
+"aggregation":"تجميع",
+"aggregate":"يجمع",
+"bandwidth":"عرض النطاق",
+"foundation":"أساس",
+"foundation layer":"الطبقة الأساسية",
+"interacts":"يتفاعل",
+"various":"مختلف",
+"across":"عبر",
+"functions":"وظائف",
+"tasks":"مهام",
+"efficiently":"بكفاءة",
+"administration":"إدارة",
+"meets":"يلبي",
+"meet":"يلبي",
+"selected":"محدد",
+"triggered":"يتم تشغيله",
+"associated":"مرتبط",
+"database":"قاعدة بيانات",
+"database of information":"قاعدة بيانات للمعلومات",
+"types":"أنواع",
+"type":"نوع",
+"including":"بما في ذلك",
+"such as":"مثل",
+"while":"بينما",
+"where":"حيث",
+"within":"داخل",
+"through":"من خلال",
+"between":"بين",
+"several":"عدة",
+"grouped":"مجمعة",
+"presented":"معروضة",
+"portion":"جزء",
+"process":"عملية",
+"moves":"ينقل",
+"moving":"نقل",
+"creation":"إنشاء",
+"fixed":"ثابت",
+"smallest":"أصغر",
+"containers":"حاويات",
+"pointers":"مؤشرات",
+"attributes":"سمات / خصائص",
+"identifier":"معرّف",
+"mapped":"يتم ربطه",
+"directly":"مباشرة",
+"cease":"يتوقف",
+"become":"يصبح",
+"added":"مضاف",
+"deleted":"محذوف",
+"stacked":"مكدس",
+"vertically":"رأسيًا",
+"simplifies":"يبسّط",
+"heat":"حرارة",
+"cooling":"تبريد",
+"providing":"موفرًا",
+"higher":"أعلى",
+"better":"أفضل",
+"high cost":"تكلفة مرتفعة",
+"large":"كبير",
+"noisy":"صاخب",
+"smaller":"أصغر"
+};
+function translateWord(raw){
+ const key=raw.toLowerCase().replace(/^[^a-z0-9-]+|[^a-z0-9-]+$/g,'');
+ if(!key)return '';
+ if(dictionary[key])return dictionary[key];
+ const phrase=raw.toLowerCase().trim();
+ return dictionary[phrase]||'مصطلح غير مضاف للقاموس بعد.';
+}
+function makeClickable(el){
+ const source=el.textContent; el.textContent='';
+ const keys=Object.keys(dictionary).sort((a,b)=>b.length-a.length);
+ const escaped=keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+'));
+ const known=escaped.length?new RegExp('\\b(?:'+escaped.join('|')+')\\b','gi'):null;
+ const appendWord=(part)=>{
+  const span=document.createElement('span');span.className='word';span.textContent=part;span.tabIndex=0;
+  span.setAttribute('aria-label',part+' — اضغط للترجمة');
+  const show=()=>{const box=$('translation');box.textContent=part+' = '+translateWord(part);box.classList.remove('hidden')};
+  span.onclick=show;span.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}};
+  el.append(span);
+ };
+ if(!known){el.textContent=source;return}
+ let last=0,match;
+ while((match=known.exec(source))!==null){
+  if(match.index>last){
+   const before=source.slice(last,match.index);
+   const chunks=before.match(/[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*|[^A-Za-z0-9]+/g)||[];
+   chunks.forEach(c=>/^[A-Za-z]/.test(c)?appendWord(c):el.append(document.createTextNode(c)));
+  }
+  appendWord(match[0]);last=known.lastIndex;
+ }
+ if(last<source.length){
+  const tail=source.slice(last);
+  const chunks=tail.match(/[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*|[^A-Za-z0-9]+/g)||[];
+  chunks.forEach(c=>/^[A-Za-z]/.test(c)?appendWord(c):el.append(document.createTextNode(c)));
+ }
+}
+function hintFor(x){
+ const q=(x.q||'').toLowerCase();
+ const rules=[
+  [/structured|unstructured|quasi|semi-structured/,'ركّز على شكل البيانات: هل لها نموذج ثابت، أم لا، أم أن تنسيقها غير منتظم ويمكن تنظيمه؟'],
+  [/integrity|unauthorized modification/,'فكّر في الخاصية التي تتعلق بدقة البيانات ومنع تغييرها دون تصريح.'],
+  [/availability|continuity|downtime|disaster/,'ابحث عن المفهوم المرتبط باستمرار الخدمة وتقليل أثر التوقف.'],
+  [/monitor|utilization/,'ميّز بين جمع معلومات الاستخدام باستمرار وبين تخصيص الموارد أو التخطيط لها.'],
+  [/provision|allocat|configur/,'ركّز على فعل تهيئة الموارد وتخصيصها لتلبية المتطلبات.'],
+  [/cloud|self-service|elasticity|network access|measured service|resource pooling/,'حدّد خاصية الحوسبة السحابية من وصف طريقة الوصول أو التوسع أو القياس أو مشاركة الموارد.'],
+  [/platform|mainframe|client-server|third-platform/,'اربط الوصف بالجيل أو المنصة الحاسوبية التي ينتمي إليها.'],
+  [/big data|volume|velocity|variety|veracity/,'تذكّر أبعاد البيانات الضخمة، وميّز بين الحجم والسرعة والتنوع والموثوقية.'],
+  [/iaas|paas|saas/,'اسأل نفسك: ما الذي يديره مقدم الخدمة، وما الذي يظل تحت سيطرة المستهلك؟'],
+  [/memory|ram|rom|hdd|ssd|tape/,'ركّز على نوع وسيط التخزين أو الذاكرة وطريقة عمله المذكورة في السؤال.'],
+  [/virtual|physical|layer/,'حدّد هل الوصف يتحدث عن موارد مادية فعلية أم موارد مجردة/افتراضية، وانتبه لموضع الطبقة.']
+ ];
+ const found=rules.find(([re])=>re.test(q));
+ return found?found[1]:'حدّد الكلمة المفتاحية في السؤال، ثم استبعد الاختيارات التي تصف وظيفة أو مفهومًا مختلفًا.';
+}
+function addMistake(x,kind,detail){
+ const key=kind==='match'?'match:'+x.l:kind+':'+x.q;
+ if(!mistakes.some(m=>m.key===key))mistakes.push({key,kind,x,detail});
+}
+
+const $=x=>document.getElementById(x),names={mcq:'اختيار من متعدد — اختر إجابة واحدة من أربع اختيارات، وستعرف الإجابة الصحيحة فورًا.',match:'توصيل — اختر مصطلحًا من العمود الأول ثم التعريف المطابق من العمود الثاني. كل توصيل صحيح يُحتسب بنقطة.',tf:'صح أم خطأ — حدّد إذا كانت العبارة صحيحة أم خاطئة، وسيظهر التصحيح فورًا.'};
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));$('modeName').textContent=names[mode]});
+function start(){reviewing=false;mistakes=[];if(mode==='match'){let pairs=shuffle(B.match);items=Array.from({length:10},(_,k)=>pairs.slice(k*5,k*5+5))}else{items=shuffle(B[mode])}i=0;score=0;$('result').classList.add('hidden');$('quiz').classList.remove('hidden');render()}
+function feedback(t){let d=document.createElement('div');d.className='feedback';d.textContent=t;$('area').append(d)}
+function render(){done=false;chosen=null;matched=new Set();let x=items[i];let total=items.length;$('counter').textContent=mode==='match'?`المجموعة ${i+1} / 10 · توصيلات المجموعة: 5`:`السؤال ${i+1} / 50`;$('scoreNow').textContent=`الصحيح: ${score} / ${reviewing?reviewTotal:50}`;$('progress').style.width=(i/total*100)+'%';$('quiz').querySelector('[role=progressbar]').setAttribute('aria-valuenow',Math.round(i/total*100));$('next').disabled=true;$('next').textContent=i===total-1?'عرض النتيجة':'التالي';$('area').innerHTML='';$('translation').classList.add('hidden');$('translation').textContent='';$('hintBtn').disabled=false;$('hintBtn').textContent='إظهار Hint';const oldHint=$('area').querySelector('.hintbox');if(oldHint)oldHint.remove();
+if(mode==='mcq'){let q=document.createElement('div');q.className='question';q.textContent=x.q;makeClickable(q);$('area').append(q);let opts=shuffle(x.o.map((v,j)=>({v,ok:j===x.a})));opts.forEach((o,j)=>{let b=document.createElement('button');b.className='opt';b.innerHTML='<span class="letter">'+['أ','ب','ج','د'][j]+'</span><span></span>';b.lastElementChild.textContent=o.v;makeClickable(b.lastElementChild);b.onclick=()=>{if(done)return;done=true;if(o.ok)score++;b.classList.add(o.ok?'correct':'wrong');if(!o.ok){let k=opts.findIndex(z=>z.ok);$('area').querySelectorAll('.opt')[k].classList.add('correct');addMistake(x,'mcq','إجابتك: '+o.v+' | الصحيح: '+opts[k].v)}feedback(o.ok?'إجابة صحيحة':'الإجابة الصحيحة: '+opts.find(z=>z.ok).v);$('scoreNow').textContent=`الصحيح: ${score} / ${reviewing?reviewTotal:50}`;$('next').disabled=false};$('area').append(b)})}
+else if(mode==='tf'){let q=document.createElement('div');q.className='question';q.textContent=x.q;makeClickable(q);$('area').append(q);[true,false].forEach((v,j)=>{let b=document.createElement('button');b.className='opt';b.textContent=v?'صح':'خطأ';b.onclick=()=>{if(done)return;done=true;let ok=v===x.a;if(ok)score++;b.classList.add(ok?'correct':'wrong');if(!ok){$('area').querySelectorAll('.opt')[x.a?0:1].classList.add('correct');addMistake(x,'tf','إجابتك: '+(v?'صح':'خطأ')+' | الصحيح: '+(x.a?'صح':'خطأ'))}feedback(ok?'إجابة صحيحة':'الإجابة الصحيحة: '+(x.a?'صح':'خطأ'));$('scoreNow').textContent=`الصحيح: ${score} / ${reviewing?reviewTotal:50}`;$('next').disabled=false};$('area').append(b)})}
+else{let q=document.createElement('div');q.className='question';q.textContent='وصّل كل مصطلح بالتعريف المطابق له.';$('area').append(q);let hint=document.createElement('p');hint.className='match-instructions';hint.textContent='اضغط على مصطلح أولًا، ثم اضغط على التعريف المناسب. عند التوصيل الصحيح ينتقل الزوج إلى حالة مكتملة.';$('area').append(hint);order=shuffle(x.map((_,j)=>j));let g=document.createElement('div');g.className='matchgrid';let l=document.createElement('div'),r=document.createElement('div');l.className='match-col';r.className='match-col';let ll=document.createElement('div'),rr=document.createElement('div');ll.className=rr.className='col-label';ll.textContent='المصطلحات';rr.textContent='التعريفات';l.append(ll);r.append(rr);x.forEach((p,j)=>{let b=document.createElement('button');b.textContent=p.l;makeClickable(b);b.setAttribute('aria-pressed','false');b.onclick=()=>{if(matched.has(j))return;chosen=j;l.querySelectorAll('button').forEach(z=>{z.classList.remove('selected');z.setAttribute('aria-pressed','false')});b.classList.add('selected');b.setAttribute('aria-pressed','true')};l.append(b)});order.forEach(j=>{let b=document.createElement('button');b.textContent=x[j].r;makeClickable(b);b.onclick=()=>{if(chosen===null||matched.has(j))return;let ok=chosen===j;if(ok){matched.add(j);score++;l.children[chosen+1].classList.add('done');l.children[chosen+1].disabled=true;b.classList.add('done');b.disabled=true}else{addMistake(x[chosen],'match','التعريف المختار غير صحيح');b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450)}chosen=null;l.querySelectorAll('button').forEach(z=>{z.classList.remove('selected');z.setAttribute('aria-pressed','false')});$('scoreNow').textContent=`الصحيح: ${score} / ${reviewing?reviewTotal:50}`;if(matched.size===x.length){done=true;feedback('اكتملت توصيلات المجموعة الخمسة.');$('next').disabled=false}};r.append(b)});g.append(l,r);$('area').append(g)}
+}
+function next(){let total=items.length;if(i===total-1){$('quiz').classList.add('hidden');$('result').classList.remove('hidden');const maxScore=reviewing?reviewTotal:50;$('score').textContent=score+' / '+maxScore;$('remark').textContent=Math.round(score/maxScore*100)+'% — '+(score>=maxScore*.9?'ممتاز جدًا':score>=maxScore*.76?'أداء جيد جدًا':score>=maxScore*.6?'جيد، راجع النقاط التي أخطأت فيها':'تحتاج إلى مراجعة المحتوى مرة أخرى');$('result').scrollIntoView({behavior:'smooth',block:'start'});renderMistakes();return}i++;render()}
+
+function renderMistakes(){
+ const panel=$('mistakePanel'),list=$('mistakeList');list.innerHTML='';
+ panel.classList.toggle('hidden',mistakes.length===0);
+ mistakes.forEach((m,n)=>{const li=document.createElement('li');const title=document.createElement('strong');title.textContent=(n+1)+'. '+(m.kind==='match'?'Matching: '+m.x.l:m.x.q);li.append(title);const d=document.createElement('div');d.textContent=m.detail;li.append(d);const a=document.createElement('div');a.className='small-note';a.textContent='الإجابة الصحيحة: '+(m.kind==='mcq'?m.x.o[m.x.a]:m.kind==='tf'?(m.x.a?'صح':'خطأ'):m.x.r);li.append(a);list.append(li)});
+ $('retryMistakes').disabled=mistakes.length===0;
+}
+function retryWrong(){
+ if(!mistakes.length)return;
+ reviewing=true;mode=mistakes[0].kind;
+ const selected=mistakes.filter(m=>m.kind===mode);
+ mistakes=mistakes.filter(m=>m.kind!==mode);
+ if(mode==='match'){const pairs=selected.map(m=>m.x);items=Array.from({length:Math.ceil(pairs.length/5)},(_,k)=>pairs.slice(k*5,k*5+5));reviewTotal=pairs.length}
+ else{items=shuffle(selected.map(m=>m.x));reviewTotal=items.length}
+ mistakes=[];i=0;score=0;$('result').classList.add('hidden');$('quiz').classList.remove('hidden');render();$('quiz').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('hintBtn').onclick=()=>{let existing=$('area').querySelector('.hintbox');if(existing){existing.remove();return}const x=items[i];const box=document.createElement('div');box.className='hintbox';box.textContent='Hint: '+(mode==='match'?'حاول تحديد وظيفة المصطلح أو المجال الذي ينتمي إليه قبل اختيار التعريف.':hintFor(x));$('area').append(box);$('hintBtn').textContent='إخفاء Hint'};
+$('retryMistakes').onclick=retryWrong;
+$('start').onclick=()=>{start();$('quiz').scrollIntoView({behavior:'smooth',block:'start'})};$('next').onclick=()=>{next();$('quiz').scrollIntoView({behavior:'smooth',block:'start'})};$('again').onclick=()=>{start();$('quiz').scrollIntoView({behavior:'smooth',block:'start'})};$('quit').onclick=()=>{$('quiz').classList.add('hidden');document.querySelector('.hero').scrollIntoView({behavior:'smooth',block:'start'})};$('home').onclick=()=>{$('result').classList.add('hidden');document.querySelector('.hero').scrollIntoView({behavior:'smooth',block:'start'})};
+</script></main></html>
